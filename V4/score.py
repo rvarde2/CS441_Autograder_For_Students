@@ -160,24 +160,24 @@ def score_student(student, folder, w, wsha):
         if j is None:
             notes.append(f"{cid}: no judge result found ({cw['points']} points not scored)")
             for k in cw["items"]:
-                add(cw["items"][k].get("phase", cw["phase"]), src, k, "not judged", None, round(pts[k], 3), status="PENDING",
+                add(cw["items"][k].get("phase", cw["phase"]), src, k, "not judged", None, pts[k], status="PENDING",
                     reason="no judge result for this category")
             continue
         for k, iw in cw["items"].items():
             ph = iw.get("phase", cw["phase"])
             it = j["items"].get(k)
             if it is None:
-                add(ph, src, k, "absent from result", None, round(pts[k], 3), status="PENDING", reason="item missing from the judge result")
+                add(ph, src, k, "absent from result", None, pts[k], status="PENDING", reason="item missing from the judge result")
                 continue
             why = it["reason"] + (f" [{it['cite']}]" if it["cite"] else "")
             if iw["tier"] == "zero":
                 add(ph, src, k, it["verdict"], 0.0, 0.0, status="zero weight", reason=f"{iw['why']}; judge: {why}")
             elif it["verdict"] == "cannot_tell":
-                add(ph, src, k, "cannot_tell", None, round(pts[k], 3), status="PENDING", reason=f"judge could not decide; {why}")
+                add(ph, src, k, "cannot_tell", None, pts[k], status="PENDING", reason=f"judge could not decide; {why}")
             else:
                 g = pts[k] * w["verdict_fraction"].get(it["verdict"], 0.0)
                 st = "CHECK: " + "; ".join(dict.fromkeys(it["checks"])) if it["checks"] else "auto"
-                add(ph, src, k, it["verdict"], round(g, 3), round(pts[k], 3), status=st, reason=why)
+                add(ph, src, k, it["verdict"], g, pts[k], status=st, reason=why)
         for k, dw in cw["deductions"].items():
             ph = dw.get("phase", cw["phase"])
             d = j["deductions"].get(k)
@@ -191,7 +191,7 @@ def score_student(student, folder, w, wsha):
                 add(ph, src, k, "cannot_tell", None, None, None, mx, status="PENDING", reason=f"judge could not decide; {d['reason']}")
             else:
                 ded = mx * w["severity_fraction"].get(d["severity"], 0.0) if d["applies"] == "yes" else 0.0
-                add(ph, src, k, f"{d['applies']}/{d['severity']}", None, None, round(ded, 3), mx,
+                add(ph, src, k, f"{d['applies']}/{d['severity']}", None, None, ded, mx,
                     reason=d["reason"] + (f" [{d['cite']}]" if d["cite"] else ""))
 
     # ---- V1 deductions
@@ -220,7 +220,7 @@ def score_student(student, folder, w, wsha):
         if counted is not None:
             tw = w["v1_deductions"]["TESTS"]
             ded = tw["max"] * max(0, 25 - counted) / 25
-            add("11", "V1", "TESTS", f"{counted} meaningful tests", None, None, round(ded, 3), tw["max"],
+            add("11", "V1", "TESTS", f"{counted} meaningful tests", None, None, ded, tw["max"],
                 reason=f"{counted} meaningful tests (25 required)" + ("" if ded else ": enough"))
         if st("V01") == "WARN":
             add("04", "V1", "HARDCODED", "WARN", None, None, None, 1, status="PENDING",
@@ -294,7 +294,9 @@ def write(sheet, out):
         wr = csv.writer(f)
         wr.writerow(ID_COLS + cols)
         for r in rows:
-            wr.writerow([safe(x) for x in ident] + [safe("" if r[c] is None else r[c]) for c in cols])
+            # rows keep exact points (totals are summed unrounded, 4.0.1); round only for display
+            wr.writerow([safe(x) for x in ident] + [safe("" if r[c] is None else round(r[c], 3) if isinstance(r[c], float) else r[c])
+                                                    for c in cols])
     fmt = lambda v: "" if v is None else (f"{v:.2f}" if isinstance(v, float) else str(v))
     L = [f"# Score sheet: {s['student']}", "",
          f"**Points gained: {t['gained']:.2f} of {t['gain_max']:.1f}** (automatic categories only)  ",

@@ -1,4 +1,4 @@
-# V2 rubric (version 2.3.5)
+# V2 rubric (version 2.3.6)
 
 Generated from the rubric files in `judge/rubric/` that the AI judge uses, so this page and the judge always
 agree. Every item quotes the ScholarChain README (commit a139f4a).
@@ -73,7 +73,7 @@ README full-credit evidence: *Correct distributed parsing, normalization, resear
 | Deduction | Up to | README text |
 |---|---:|---|
 | HADOOP-REPLACED | 3 pts | Hadoop requirement replaced by a local loop, Spark operation, or managed import: up to 3 points lost. |
-| HADOOP-PAIRS-WRONG | 2 pts | Coauthor-pair preparation is missing or incorrect for large author teams: up to 2 points lost. (Judge here: applies when pairs for large teams are wrong, dropped or not produced. Missing large-team counting or reporting alone is judged in HADOOP-06, not here.) |
+| HADOOP-PAIRS-WRONG | 2 pts | Coauthor-pair preparation is missing or incorrect for large author teams: up to 2 points lost. (Judge here: applies when pairs for large teams are wrong, dropped, truncated or not produced. Missing large-team counting or reporting alone is judged in HADOOP-06, not here. Pairs that are wrong for every team size (for example ordered pairs giving n*(n-1), self-pairs or missing pairs) are wrong for large teams too, so they apply here. A safety cap is different, because the README also asks for bounded inputs and protection against pathological records: if teams above a hard limit get no pairs, check three things in the code: (1) the limit is an explicit, named setting or constant; (2) every record over it is counted and written to a reject or report output, never silently skipped or cut; (3) teams below it, including ones the repo itself calls large or oversize, are still fully expanded. Only if all three hold, answer cannot_tell and start the reason with 'Safety cap:' and the limit, so a human confirms the documented rationale and that the cap did not affect the real data. If any of the three fails, the dropped pairs are wrong: answer yes, and do not start the reason with 'Safety cap:'.) |
 | HADOOP-MUTABLE-STATE | 1 pts | Unjustified mutable shared state in distributed or concurrent code: up to 1 point lost. (Judge Hadoop code only here; Spark code is judged in its own category.) |
 
 **Our interpretations** (where the README gives no threshold; approved by the instructor):
@@ -84,7 +84,7 @@ README full-credit evidence: *Correct distributed parsing, normalization, resear
 - **HADOOP-08:** Partial also when some kinds of bad records (for example unsupported DBLP record types, or bad records in the source normalizers) are skipped or only counted instead of written to the versioned reject outputs.
 - **HADOOP-09:** "Deterministic" = the output does not depend on the order in which values reach a reducer or on task scheduling (sorted values, a secondary sort, or canonically ordered pair IDs).
 - **HADOOP-12:** Run evidence cannot be confirmed from a repository alone: this item always goes to a human.
-- **HADOOP-PAIRS-WRONG:** Applies when pairs for large teams are wrong, dropped or not produced. Missing large-team counting or reporting alone is judged in HADOOP-06, not here.
+- **HADOOP-PAIRS-WRONG:** Applies when pairs for large teams are wrong, dropped, truncated or not produced. Missing large-team counting or reporting alone is judged in HADOOP-06, not here. A deliberate safety cap is not judged automatically: if the limit is an explicit setting, every record over it is counted and reported (never silently skipped), and large teams below it are still fully expanded, the item goes to a human, who checks the documented rationale and that the cap did not affect the real data.
 
 ## Spark coauthorship analytics: 3.0 points, phase 6
 

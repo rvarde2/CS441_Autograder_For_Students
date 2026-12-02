@@ -1,4 +1,4 @@
-# V2 rubric (version 3.0.5)
+# V2 rubric (version 3.0.6)
 
 Generated from the rubric files in `judge/rubric/` that the AI judge uses, so this page and the judge always
 agree. Every item quotes the ScholarChain README (commit a139f4a).
@@ -44,7 +44,7 @@ README full-credit evidence: *Correct orchestrator and subagent model, one-write
 | Deduction | Up to | README text |
 |---|---:|---|
 | FACTORY-NO-INDEPENDENT-REVIEW | 1.5 pts | No independent reviewer or test-agent separation: up to 1.5 points lost. (Judge here: applies when there is no read-only reviewer agent, no test agent separate from implementers, or an agent approves its own work.) |
-| FACTORY-AGENTS-NOT-SUBMITTED | 2 pts | Not all agents used by the project are submitted: up to 2 points lost. (Judge here: applies when phase reports, commands, docs or the agent catalog name an agent that has no file under .claude/agents/.) |
+| FACTORY-AGENTS-NOT-SUBMITTED | 2 pts | Not all agents used by the project are submitted: up to 2 points lost. (Judge here: applies when phase reports, commands, docs or the agent catalog name a project agent that has no file under .claude/agents/, including agents kept outside the repository (user-level agents, plugin agents, another tool's agents), because those cannot be re-created from the submission. Claude Code's built-in subagents (general-purpose, Explore, Plan and the others that ship with Claude Code) have no file by design and are re-created by the Claude Code version, so naming one is not this deduction. For a named built-in, answer no and name it in the reason, unless the records show it wrote or committed project artifacts that an owner agent should have produced: then answer cannot_tell and start the reason with 'Built-in agent wrote artifacts:', so a human judges the ownership.) |
 | FACTORY-REPLAY-INSUFFICIENT | 2 pts | Agent invocation and replay instructions are missing or insufficient for a grader to reproduce a bounded phase: up to 2 points lost. |
 | FACTORY-OVERLAP-UNCONTROLLED | 1 pts | Agents share overlapping write ownership without documented control: up to 1 point lost. |
 
@@ -52,6 +52,7 @@ README full-credit evidence: *Correct orchestrator and subagent model, one-write
 
 - **FACTORY-02:** Met = every agent file has a refusal boundary (declines and names the correct owner) and a report contract, and at least 5 of the 7 elements.
 - **FACTORY-07:** The AI reads a sample of phase records; V1 checks every phase's consistency with git.
+- **FACTORY-AGENTS-NOT-SUBMITTED:** Applies to project agents with no file under .claude/agents/, including agents kept outside the repository (user-level, plugin or another tool's agents). Claude Code's built-in subagents (general-purpose, Explore, Plan, ...) are not this deduction; if records show a built-in wrote project artifacts an owner agent should have produced, a human judges the ownership.
 - **FACTORY-REPLAY-INSUFFICIENT:** Overlaps with FACTORY-10 as in the README itself; the overlap is resolved when verdicts become points.
 
 ## Not judged by the AI (a human checks these)

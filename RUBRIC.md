@@ -1,6 +1,6 @@
 # ScholarChain grading: weights and deductions
 
-How the autograder turns its results into points (scoring version 4.0.0, weights sha `0162d8174ce40d2a`). Generated from the scoring data, so it always matches what is used.
+How the autograder turns its results into points (scoring version 4.0.1, weights sha `0162d8174ce40d2a`). Generated from the scoring data, so it always matches what is used.
 
 ## How a score is reported
 

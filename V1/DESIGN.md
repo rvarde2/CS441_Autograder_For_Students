@@ -230,7 +230,7 @@ Levels: F = FAIL when broken, W = WARN, I = INFO. "Source" quotes or names the S
 | O06 | F/W | writer names match agent files; AI mappings shown, not trusted | — |
 | R01 | F | hooks guard-dangerous, format-scala, verify-tests-ran, validate-agent-files | "Required factory artifacts" |
 | R02 | F | commands deploy, rollback, incident, run-pipeline, experiment | same |
-| R03 | F | guard-dangerous.sh names all 8 categories (AWS, Terraform, Git, database, S3, Neptune, DynamoDB, vector index) on non-comment lines, or within 3 consecutive lines (patterns split across array entries); regex syntax (`\b`, `\s+`, `[[:space:]]`) is read as the words it stands for | "Blocks destructive AWS, Terraform, Git, database, S3, Neptune, DynamoDB, and vector-index commands" |
+| R03 | F/W | guard-dangerous.sh names all 8 categories (AWS, Terraform, Git, database, S3, Neptune, DynamoDB, vector index) on non-comment lines, or within 3 consecutive lines (patterns split across array entries); regex syntax (`\b`, `\s+`, `[[:space:]]`) is read as the words it stands for. Missing guard file = FAIL; categories not found = WARN (since 1.0.9: a keyword search can miss a generic rule for every AWS service, and no points depend on R03; the AI judge's FACTORY-05 and a human decide) | "Blocks destructive AWS, Terraform, Git, database, S3, Neptune, DynamoDB, and vector-index commands" |
 | R04 | F | settings.json: allow and deny rules; PreToolUse, PostToolUse, Stop hooks | same table |
 | R05 | F/W | deploy→deploy-engineer, incident→incident-responder, experiment→experiment-engineer exist; scripts commands run exist (W) | same table |
 | R06 | F | CLAUDE.md names ScholarChain/DBLP and has `@docs/agents.md` | "Project identity ... and import of docs/agents.md" |
@@ -421,8 +421,10 @@ the checker with `--ownership`. Default model `claude-opus-5-5` (`--model` to ch
 
 ## 11. Known limitations
 
-- **Static only.** R03 shows the guard *names* each category, not that it blocks. Behaviour tests
-  need a sandbox that runs student hooks.
+- **Static only.** R03 shows the guard *names* each category, not that it blocks. It can be wrong both
+  ways: a generic rule ("any `aws ... delete-*`") covers DynamoDB without naming it, and a message string
+  can name a category no pattern blocks. Hence WARN, not FAIL (1.0.9). Behaviour tests need a sandbox
+  that runs student hooks.
 - **Thresholds** (80% / 50% copy, 25 tests) and **name conventions** (reviewers contain "review";
   munit/ScalaTest/pytest test syntax; ownership table layout) were tuned on the tutorial's style.
   Real student repos will show where they're wrong.

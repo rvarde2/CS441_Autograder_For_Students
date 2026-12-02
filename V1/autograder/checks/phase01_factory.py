@@ -318,10 +318,16 @@ def scholarchain_content(repo, out):
         for lines in (raw, [unregex(l) for l in raw]):
             windows += lines + [" ".join(lines[i:i + 3]) for i in range(len(lines))]
         gaps = [c for c, rx in GUARD_CATEGORIES.items() if not any(re.search(rx, w, re.I) for w in windows)]
+        # Missing categories are a WARN, not a FAIL (1.0.9): this is a keyword search that can be wrong both
+        # ways (a generic "every AWS delete" rule never names DynamoDB; a message string can name it without
+        # blocking it), and no points depend on R03. Its V3 link (FACTORY-05) fires on WARN too, so a human
+        # still looks whenever the AI judge says the guard is complete. A MISSING guard file stays FAIL (a fact).
         out.add("R03", "guard-dangerous.sh covers every destructive category ScholarChain names",
-                "FAIL" if gaps else "PASS",
-                [f"no pattern for: {c}" for c in gaps]
-                + [f"{len(GUARD_CATEGORIES) - len(gaps)} of {len(GUARD_CATEGORIES)} categories present (static; not run)"])
+                "WARN" if gaps else "PASS",
+                [f"no pattern found for: {c}" for c in gaps]
+                + [f"{len(GUARD_CATEGORIES) - len(gaps)} of {len(GUARD_CATEGORIES)} categories present (static; not run)"]
+                + (["static search only: a generic rule for all AWS services may cover these; the AI judge "
+                    "(FACTORY-05) and a human decide"] if gaps else []))
 
     # R04: "Explicit allow and deny rules plus PreToolUse, PostToolUse, and Stop hooks".
     problems = [f"no {k} rules" for k in ("allow", "deny") if not repo.permissions.get(k)]

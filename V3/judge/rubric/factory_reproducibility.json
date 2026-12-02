@@ -1,5 +1,5 @@
 {
-  "_about": "V3 rubric for ONE category (format as in v2/rubric). Drafted Nov 18 from the ScholarChain README only; decisions: one rubric with 10 items (user asked for short and sweet); FACTORY-10 and FACTORY-REPLAY-INSUFFICIENT overlap like the README itself (resolve in V4 scoring); FACTORY-02 threshold = refusal + report contract in every agent and at least 5 of the 7 elements. V1 already checks the mechanical half (F, O, R, E, G, W checks); these items judge CONTENT. Per-event deductions that need git history (constitutional change without ratification, reviewer modifying production code, reports claiming commands not run) are left to V1 facts and a human. Nothing in the repository is executed: hooks are judged by reading them.",
+  "_about": "V3 rubric for ONE category (format as in v2/rubric). Drafted Nov 18 from the ScholarChain README only; decisions: one rubric with 10 items (user asked for short and sweet); FACTORY-10 and FACTORY-REPLAY-INSUFFICIENT overlap like the README itself (resolve in V4 scoring); FACTORY-02 threshold = refusal + report contract in every agent and at least 5 of the 7 elements. V1 already checks the mechanical half (F, O, R, E, G, W checks); these items judge CONTENT. Per-event deductions that need git history (constitutional change without ratification, reviewer modifying production code, reports claiming commands not run) are left to V1 facts and a human. Nothing in the repository is executed: hooks are judged by reading them. Dec 2: FACTORY-AGENTS-NOT-SUBMITTED: Claude Code built-in subagents are not this deduction (re-created by the Claude Code version); user-level/plugin/other-tool agents still are; a built-in that wrote project artifacts -> cannot_tell (human judges ownership). Professor ruling on a student case, generalized; user approved.",
   "readme_commit": "a139f4a",
   "category_id": "factory_reproducibility",
   "category_name": "Agentic factory and agent reproducibility",
@@ -66,7 +66,7 @@
     {
       "id": "FACTORY-AGENTS-NOT-SUBMITTED",
       "max_points": 2,
-      "quote": "Not all agents used by the project are submitted: up to 2 points lost. (Judge here: applies when phase reports, commands, docs or the agent catalog name an agent that has no file under .claude/agents/.)"
+      "quote": "Not all agents used by the project are submitted: up to 2 points lost. (Judge here: applies when phase reports, commands, docs or the agent catalog name a project agent that has no file under .claude/agents/, including agents kept outside the repository (user-level agents, plugin agents, another tool's agents), because those cannot be re-created from the submission. Claude Code's built-in subagents (general-purpose, Explore, Plan and the others that ship with Claude Code) have no file by design and are re-created by the Claude Code version, so naming one is not this deduction. For a named built-in, answer no and name it in the reason, unless the records show it wrote or committed project artifacts that an owner agent should have produced: then answer cannot_tell and start the reason with 'Built-in agent wrote artifacts:', so a human judges the ownership.)"
     },
     {
       "id": "FACTORY-REPLAY-INSUFFICIENT",
@@ -173,9 +173,10 @@
       ],
       "check": "R03",
       "if_status": [
-        "FAIL"
+        "FAIL",
+        "WARN"
       ],
-      "note": "V1 R03 found guard categories missing"
+      "note": "V1 R03 found guard categories missing or not found"
     },
     {
       "item": "FACTORY-10",
